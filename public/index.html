@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SupportDesk CRM</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    [x-cloak] { display: none; }
+    .fade-in { animation: fadeIn 0.15s ease-in; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+  </style>
+</head>
+<body class="bg-slate-100 min-h-screen font-sans text-gray-900">
+
+  <!-- ── Header ─────────────────────────────────────────────────── -->
+  <header class="bg-blue-700 shadow-md sticky top-0 z-10">
+    <div class="max-w-6xl mx-auto px-4 py-3.5 flex items-center justify-between">
+      <button onclick="App.showView('list')" class="flex items-center gap-2 hover:opacity-80 transition">
+        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-3-3v6M4.5 19.5l15-15M3 12a9 9 0 1 0 18 0 9 9 0 0 0-18 0z" />
+        </svg>
+        <span class="text-white font-bold text-lg tracking-tight">SupportDesk <span class="font-normal opacity-75">CRM</span></span>
+      </button>
+      <button
+        onclick="App.showView('create')"
+        class="bg-white text-blue-700 text-sm font-semibold px-4 py-2 rounded-lg hover:bg-blue-50 transition shadow-sm">
+        + New Ticket
+      </button>
+    </div>
+  </header>
+
+  <!-- ══════════════════════════════════════════════════════════════
+       VIEW: LIST
+  ═══════════════════════════════════════════════════════════════ -->
+  <div id="view-list" class="max-w-6xl mx-auto px-4 py-8 fade-in">
+
+    <!-- Filters -->
+    <div class="flex flex-col sm:flex-row gap-3 mb-6">
+      <div class="relative flex-1">
+        <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+        </svg>
+        <input
+          id="search-input"
+          type="search"
+          placeholder="Search by ID, name, email, subject, or description…"
+          class="w-full border border-gray-300 rounded-lg pl-9 pr-4 py-2.5 text-sm bg-white shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-400"
+        />
+      </div>
+      <select
+        id="status-filter"
+        class="border border-gray-300 rounded-lg px-4 py-2.5 text-sm bg-white shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-400 min-w-[170px]">
+        <option value="">All Statuses</option>
+        <option value="Open">Open</option>
+        <option value="In Progress">In Progress</option>
+        <option value="Closed">Closed</option>
+      </select>
+    </div>
+
+    <!-- Tickets container -->
+    <div id="tickets-container"></div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════════
+       VIEW: CREATE TICKET
+  ═══════════════════════════════════════════════════════════════ -->
+  <div id="view-create" class="hidden max-w-2xl mx-auto px-4 py-8 fade-in">
+    <div class="bg-white rounded-2xl shadow p-8">
+      <h2 class="text-xl font-bold text-gray-800 mb-6">Create New Ticket</h2>
+      <form id="create-ticket-form" novalidate class="space-y-5">
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1" for="ct-name">Customer Name <span class="text-red-500">*</span></label>
+            <input id="ct-name" type="text" placeholder="Jane Smith" required
+              class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400" />
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1" for="ct-email">Email Address <span class="text-red-500">*</span></label>
+            <input id="ct-email" type="email" placeholder="jane@example.com" required
+              class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1" for="ct-subject">Subject <span class="text-red-500">*</span></label>
+          <input id="ct-subject" type="text" placeholder="Brief summary of the issue" required
+            class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400" />
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1" for="ct-description">Description <span class="text-red-500">*</span></label>
+          <textarea id="ct-description" rows="5" placeholder="Describe the issue in detail…" required
+            class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 resize-none"></textarea>
+        </div>
+
+        <div id="create-error" class="hidden text-red-600 text-sm bg-red-50 border border-red-200 rounded-lg px-4 py-2.5"></div>
+
+        <div class="flex gap-3 pt-1">
+          <button type="submit"
+            class="bg-blue-600 text-white px-6 py-2.5 rounded-lg text-sm font-semibold hover:bg-blue-700 transition shadow-sm">
+            Submit Ticket
+          </button>
+          <button type="button" onclick="App.showView('list')"
+            class="border border-gray-300 text-gray-600 px-6 py-2.5 rounded-lg text-sm font-medium hover:bg-gray-50 transition">
+            Cancel
+          </button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════════
+       VIEW: TICKET DETAIL
+  ═══════════════════════════════════════════════════════════════ -->
+  <div id="view-detail" class="hidden max-w-3xl mx-auto px-4 py-8 fade-in">
+    <button onclick="App.showView('list')"
+      class="inline-flex items-center gap-1.5 text-blue-600 text-sm hover:underline mb-5">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+      </svg>
+      Back to All Tickets
+    </button>
+    <div id="detail-content"></div>
+  </div>
+
+  <!-- ── Toast notification ──────────────────────────────────────── -->
+  <div id="toast"
+    class="fixed bottom-6 right-6 bg-gray-900 text-white text-sm px-5 py-3 rounded-xl shadow-xl translate-y-10 opacity-0 transition-all duration-300 pointer-events-none z-50">
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
